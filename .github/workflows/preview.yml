@@ -1,0 +1,40 @@
+name: Publish olive test bot preview
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: dapupatel1995/satsang-exams-miniapp
+          ref: e337e72efe851a361b8851adb8de5640ec580c2b
+          persist-credentials: false
+      - name: Assemble and verify the static reader and all 16 PDFs
+        run: |
+          unzip -q assets/pdfjs.zip -d site
+          cat assets/gunatitanand-swami.pdf.0{0..4} > site/textbooks/pravin/gunatitanand-swami.pdf
+          cd site
+          sha256sum --quiet -c ../site.sha256
+          test "$(find textbooks -name '*.pdf' | wc -l)" -eq 16
+      - name: Separate preview browser caches on the shared Pages origin
+        run: |
+          find site -path site/vendor -prune -o -type f \( -name '*.html' -o -name '*.js' -o -name '*.mjs' \) -exec sed -Ei 's/((local|session)Storage\.(getItem|setItem|removeItem)\()/\1"olive-preview:"+/g' {} +
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
