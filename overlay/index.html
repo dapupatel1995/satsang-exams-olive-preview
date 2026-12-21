@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en" data-pg="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Satsang Exams Study</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="shared/theme.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(120% 60% at 50% 0%,var(--bg2),var(--bg) 70%) fixed;background-color:var(--bg);color:var(--ink);font:17px/1.5 Mukta,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:max(18px,calc(var(--st) + 10px)) max(16px,var(--sr)) max(24px,var(--sb)) max(16px,var(--sl))}
+h1{font:800 24px/1.2 Outfit,sans-serif;letter-spacing:-.02em;margin:4px 0 6px}
+.sub{color:var(--soft);margin:0 0 16px;font-size:15px;line-height:1.4}
+h2{font:800 12px Outfit,sans-serif;color:var(--soft);margin:22px 4px 8px;text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}
+h2 span{text-transform:none;letter-spacing:0;font:600 13px Mukta,sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 24px -20px rgba(40,10,60,.45)}
+.tap{display:block;text-decoration:none;color:inherit;width:100%;text-align:left;cursor:pointer}
+.tap:active{transform:scale(.985)}
+.books{display:flex;gap:6px;flex-wrap:wrap}
+.books span{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;color:#fff}
+.go{margin-left:auto;color:var(--soft);flex:none}
+.go svg{width:20px;height:20px;display:block}
+.loading{color:var(--soft);text-align:center;padding:30vh 0 0}
+/* exam picker */
+.ex{padding:14px;margin-bottom:10px;display:block;border:1.5px solid var(--line)}
+.ex[aria-current=true]{border-color:var(--acc)}
+.ex .row{display:flex;align-items:center;gap:12px}
+.ex b{font:800 18px/1.2 Outfit,sans-serif;display:block}
+.ex small{color:var(--soft);font-size:13px;line-height:1.35;display:block;margin-top:2px}
+.badge{font:700 12px Mukta,sans-serif;border-radius:999px;padding:1px 9px;background:color-mix(in srgb,var(--ok) 20%,transparent);color:color-mix(in srgb,var(--ok) 70%,var(--ink));margin-left:6px;vertical-align:3px}
+.back{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:6px 0;color:var(--soft);font-weight:700}
+.back svg{width:18px;height:18px}
+/* dashboard */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.hi{flex:1;font-size:14px;color:var(--soft);line-height:1.3}
+.hi b{display:block;font:800 20px/1.2 Outfit,sans-serif;color:var(--ink);letter-spacing:-.01em}
+.switch{display:flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);border-radius:999px;height:36px;padding:0 10px 0 14px;font-weight:700;font-size:14px;white-space:nowrap;flex:none}
+.switch svg{width:16px;height:16px}
+.hero{position:relative;overflow:hidden;padding:16px 18px;color:#fff;border:0;background:linear-gradient(135deg,var(--h1),var(--h2))}
+.hero::after{content:"";position:absolute;right:-50px;top:-50px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.hero .big{font:800 44px/1 Outfit,sans-serif;letter-spacing:-.03em}
+.hero .big small{font-size:18px;letter-spacing:0;margin-left:6px}
+.hero .lab{font-weight:600;font-size:15px;margin-top:6px;opacity:.95}
+.hero .pace{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.28);font-size:14px;line-height:1.4;opacity:.95}
+.cont{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:10px}
+.ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;color:#fff}
+.ico svg{width:22px;height:22px}
+.cont b{font:800 16px/1.25 Outfit,sans-serif;display:block}
+.cont small{color:var(--soft);font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:12px 6px;text-align:center}
+.stats em{display:block;font:800 21px/1.15 Outfit,sans-serif;font-style:normal}
+.stats span{font-size:12px;color:var(--soft);line-height:1.2;display:block;white-space:nowrap}
+.bk{display:flex;align-items:center;gap:10px;padding:10px 14px;text-decoration:none;color:inherit;border-top:1px solid var(--line)}
+.bk:active{background:var(--line)}
+.bk .nm{font-weight:600;font-size:14px;line-height:1.25;display:flex;justify-content:space-between;gap:8px}
+.bk .nm small{color:var(--soft);font-weight:400;white-space:nowrap}
+.bk .bar{height:5px;border-radius:5px;background:var(--line);overflow:hidden;display:flex;margin-top:5px}
+.bk .bar i{display:block;height:100%;transition:width .4s}
+.bk .pc{font:800 14px Outfit,sans-serif;width:38px;text-align:right;flex:none}
+.bk .go svg{width:18px;height:18px}
+.all{padding:14px 16px 12px}
+.all .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600;font-size:15px}
+.all .t b{font:800 20px Outfit,sans-serif}
+.all .bar{height:10px;border-radius:10px;background:var(--line);overflow:hidden;margin-top:8px}
+.all .bar i{display:block;height:100%;border-radius:10px;background:var(--ok);transition:width .4s}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);padding:8px 16px 12px;border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chips{display:grid;grid-template-columns:1fr;gap:8px}
+.chip{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px;line-height:1.2}
+.chip small{display:block;color:var(--soft);font-weight:400;font-size:13px}
+.chip .go svg{width:18px;height:18px}
+.chip[aria-disabled=true]{opacity:.45;pointer-events:none}
+.chip .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.tile{padding:0;overflow:hidden;margin-bottom:12px}
+.tile .hd{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.tile b{font:800 16px/1.25 Outfit,sans-serif;display:block}
+.tile small{color:var(--soft);font-size:13px;line-height:1.35;display:block}
+/* my notebook: one quiet row under the study material */
+.nb{display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:12px;text-decoration:none;color:inherit;border-radius:16px;border:1px dashed var(--line);background:color-mix(in srgb,var(--card) 55%,transparent)}
+.nb:active{transform:scale(.985)}
+.nb .ni{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.nb .ni svg{width:19px;height:19px}
+.nb b{font:800 15px/1.25 Outfit,sans-serif;display:block}
+.nb small{color:var(--soft);font-size:13px;display:block;line-height:1.3}
+.nb .go svg{width:18px;height:18px}
+.soon{color:var(--soft);font-size:13px;margin:0 4px}
+.note{font-size:13px;color:var(--soft);margin:26px 4px 0;line-height:1.45;text-align:center}
+.links{display:flex;justify-content:center;gap:18px;margin-top:8px}
+.link{background:none;border:0;padding:6px 2px;color:var(--soft);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.link.main{color:var(--acc);font-weight:700}
+.link.quiet{opacity:.75}
+/* how to use (collapsed, bottom of the dashboard) */
+.how{margin-top:22px;padding:0 16px;font-size:15px;line-height:1.5}
+.how summary{list-style:none;cursor:pointer;padding:13px 0;font-weight:700;color:var(--soft);display:flex;align-items:center;gap:8px}
+.how summary::-webkit-details-marker{display:none}
+.how summary svg{width:18px;height:18px;margin-left:auto;transition:transform .2s}
+.how[open] summary svg{transform:rotate(180deg)}
+.how ul{margin:0 0 14px;padding-left:20px}
+.how li{margin-bottom:7px}
+.how b{font-weight:700}
+/* daily challenge tile */
+.daily{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:10px;border-color:color-mix(in srgb,#ff3d6e 35%,var(--line))}
+.daily .ico{background:linear-gradient(140deg,#ff8a00,#ff3d6e)}
+.daily b{font:800 16px/1.25 Outfit,sans-serif;display:block}
+.daily small{color:var(--soft);font-size:13px;display:block;line-height:1.3}
+.daily .fl{margin-left:auto;display:flex;align-items:center;gap:2px;font:800 18px Outfit,sans-serif;color:#ff6a1a;flex:none}
+.daily .fl svg{width:22px;height:22px}
+.daily.todo .ico{animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px color-mix(in srgb,#ff3d6e 22%,transparent)}}
+@media (prefers-reduced-motion:reduce){.daily.todo .ico{animation:none}}
+
+/* ===== Easier on the eyes (layout, type and motion only; original colours kept; markup, features and storage unchanged) ===== */
+:root{--ease:cubic-bezier(.2,.7,.3,1);--lift:0 1px 2px rgba(40,10,60,.06),0 8px 24px -18px rgba(40,10,60,.35)}
+body{font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums}
+.wrap{padding-left:max(16px,var(--sl));padding-right:max(16px,var(--sr))}
+#pick,#dash{animation:fadein .35s var(--ease)}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}}
+h1{font:700 23px/1.25 Outfit,sans-serif;letter-spacing:-.01em;margin:6px 0 8px}
+.sub{font-size:15px;line-height:1.45;margin-bottom:18px}
+/* one plain bold heading per section */
+h2{font:700 16px/1.3 Outfit,sans-serif;color:var(--ink);text-transform:none;letter-spacing:0;margin:22px 4px 8px}
+/* cards: soft shadow instead of outline + shadow */
+.card{border:0;border-radius:20px;box-shadow:var(--lift)}
+:root[data-theme=dark] .card,:root[data-theme=dark] .chip{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card,:root:not([data-theme=light]) .chip{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)}}
+/* gentle press feedback */
+.tap,.chip,.nb,.switch{transition:transform .18s var(--ease),filter .18s}
+.tap:active,.chip:active,.nb:active{transform:scale(.98);filter:brightness(.97)}
+.switch:active{transform:scale(.96)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.go{opacity:.7}
+.ico{width:42px;height:42px;border-radius:14px}
+/* exam picker */
+.ex{padding:14px 16px;margin-bottom:10px;border:0}
+.ex .row{gap:14px}
+.ex[aria-current=true]{box-shadow:var(--lift),inset 0 0 0 2px var(--acc)}
+.ex b{font:700 17px/1.3 Outfit,sans-serif}
+.ex small{font-size:14px;line-height:1.45;margin-top:4px}
+/* dashboard */
+.top{margin-bottom:12px}
+.hi b{font:700 21px/1.25 Outfit,sans-serif}
+.switch{border:0;box-shadow:var(--lift);height:40px;padding:0 12px 0 16px;font-weight:600}
+.hero{padding:16px 18px}
+.hero .big{font-weight:700}
+.hero .pace{margin-top:10px;padding-top:8px}
+.cont,.daily{padding:12px 14px;margin-top:10px;gap:12px}
+.daily{border:0}
+.cont b,.daily b,.tile b{font:600 16px/1.3 Outfit,sans-serif}
+.cont small,.daily small,.tile small,.nb small{font-size:13.5px;line-height:1.35;margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.daily.todo .ico{animation:glow 3s ease-in-out infinite}
+.all{padding:14px 16px 12px}
+.all .t{font-weight:400;color:var(--soft)}
+.all .t b{font:700 20px Outfit,sans-serif;color:var(--ink)}
+.all .bar{margin-top:8px}
+.bk{padding:10px 16px;gap:10px}
+.bk .nm{font-weight:400;font-size:15px}
+.bk .bar{margin-top:6px}
+.chips{gap:8px}
+.chip{border:0;border-radius:18px;padding:12px 14px;gap:12px;font-weight:600;font-size:15px;box-shadow:var(--lift)}
+.chip small{font-size:13.5px;margin-top:1px}
+.chip .dot{width:12px;height:12px}
+.tile{margin-bottom:10px}
+.tile .hd{padding:12px 14px;gap:12px}
+.nb{border-radius:18px;padding:10px 14px;gap:12px;margin-bottom:10px}
+.nb .ni{width:36px;height:36px;border-radius:12px}
+.nb b{font:600 15px/1.3 Outfit,sans-serif}
+.soon{font-size:13.5px;margin:4px 4px 0}
+.how{margin-top:20px;padding:0 16px}
+.how summary{font-weight:600;padding:13px 0}
+.note{margin-top:22px}
+.links{margin-top:2px;gap:22px}
+.link{padding:12px 4px}
+@media (prefers-reduced-motion:reduce){#pick,#dash{animation:none}.tap,.chip,.nb,.switch{transition:none}}
+
+/* ===== UX upgrades: one big Continue action in the countdown card, tabs at the bottom (original colours kept) ===== */
+.hero{padding:16px 16px 14px}
+.hero .pace{margin-top:8px;padding-top:0;border-top:0;font-size:14px}
+.cta{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 14px 10px 10px;min-height:64px;border-radius:18px;background:#fff;color:#1b1426;text-decoration:none;box-shadow:0 10px 22px -12px rgba(30,5,40,.55);transition:transform .18s var(--ease)}
+.cta:active{transform:scale(.98)}
+.cta .pl{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;color:#fff}
+.cta .pl svg{width:22px;height:22px}
+.cta .tx{flex:1;min-width:0}
+.cta b{font:700 17px/1.25 Outfit,sans-serif;display:block}
+.cta small{display:block;font-size:13.5px;line-height:1.3;color:#5d5368;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pane{animation:fadein .25s var(--ease)}
+.sumc .all{padding:14px 16px}
+.sumc .t .go{display:flex;align-items:center;gap:2px;font-size:13.5px;color:var(--soft)}
+.sumc .t .go svg{width:16px;height:16px}
+#prog .bk:first-child{border-top:0}
+.pane[data-pane=practice] .daily{margin-top:0}
+@media (prefers-reduced-motion:reduce){.pane{animation:none}.cta{transition:none}}
+/* ===== Polish: progress rings ===== */
+.sumc .rr{display:flex;align-items:center;gap:14px;padding:12px 14px}
+.sumc .rr .tx{flex:1;min-width:0}
+.sumc .rr .tx b{display:block;font:600 16px/1.3 Outfit,sans-serif;color:var(--ink)}
+.sumc .rr .tx small{display:block;font-size:14.5px;color:var(--soft);line-height:1.35}
+.sumc .rr .go{display:flex;align-items:center;gap:2px;font-size:14px;color:var(--soft);white-space:nowrap}
+.sumc .rr .go svg{width:16px;height:16px}
+.bk .tg{display:block;font-size:14px;color:var(--soft);line-height:1.3;margin-top:1px}
+.bk .nm{font-weight:600}
+.skel .sk.h{height:30px;width:58%;margin:6px 0 14px}
+</style>
+<link rel="stylesheet" href="shared/polish.css">
+<link rel="stylesheet" href="shared/olive.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="skel" id="loading" aria-busy="true" aria-label="Loading"><span class="sk h"></span><span class="sk" style="height:196px;border-radius:20px"></span><span class="sk" style="height:68px;border-radius:20px"></span><span class="sk" style="height:76px;border-radius:20px"></span></div>
+
+  <section id="pick" hidden>
+    <button class="back" id="pickBack" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+    <h1 id="pickH">Which exam are you preparing for?</h1>
+    <p class="sub" id="pickSub"></p>
+    <div id="exams"></div>
+  </section>
+
+  <section id="dash" hidden>
+    <div class="top">
+      <div class="hi" id="hi">Jai<br>Swaminarayan 🙏</div>
+      <span style="color:var(--soft)">Selected exam</span>
+      <button class="switch" id="switch" aria-label="Switch exam"><span id="exName"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <div class="pane" data-pane="home">
+      <nav id="quickMenu" aria-label="Exam resources"></nav>
+      <div class="card hero" id="heroBox"><div id="hero"></div><a class="cta" id="cont" hidden></a></div>
+      <div hidden><a class="card tap daily" id="daily"></a></div>
+      <div class="progOnly">
+        <h2>Your progress</h2>
+        <a class="card tap sumc" id="progSum" href="#study"><div class="rr"><span class="sk" style="width:52px;height:52px;border-radius:50%;margin:0"></span><span class="tx"><span class="sk" style="height:16px;width:70%;margin:4px 0 8px"></span><span class="sk" style="height:12px;width:40%;margin:0"></span></span></div></a>
+      </div>
+    <details class="card how" id="how"><summary>How to use this app<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary><ul id="howList"></ul></details>
+    <p class="note"><span id="where"></span></p>
+    <div class="links"><button class="link main" id="tsz">Text size: Medium</button><button class="link quiet" id="clear">Clear my progress…</button></div>
+    </div>
+    <div class="pane" data-pane="study" hidden>
+      <h2>Study material</h2>
+      <div id="res"></div>
+      <div class="progOnly">
+        <h2>Study by book</h2>
+        <div class="card" id="prog"></div>
+      </div>
+    </div>
+    <div class="pane" data-pane="practice" hidden>
+      <h2>Practice</h2>
+      <a class="card tap daily" id="daily2"></a>
+      <div class="chips progOnly" id="quick" style="margin-top:10px"></div>
+    </div>
+  </section>
+</main>
+<script src="shared/tg.js"></script>
+<script src="shared/store.js"></script>
+<script src="shared/prefs.js"></script>
+<script src="shared/polish.js"></script>
+<script src="shared/confirm.js"></script>
+<script src="shared/game.js"></script>
+<script src="shared/names.js"></script>
+<script src="shared/mynotes.js"></script>
+<script src="shared/tabs.js"></script>
+<script>
+/* ===== Exams: edit here =====
+   date: exam day as YYYY-MM-DD (counted in each user's own time zone). Change it per exam if they differ.
+   books: [code used in cards.json, name, colour variable from shared/theme.css].
+   resources: study material on that exam's home screen. To add material, make a folder (like pravesh/)
+   and add an entry. `store` is the progress namespace and `id` is the saved exam choice:
+   never rename either, or users lose their progress or their exam choice. */
+const CARD_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="6" width="13" height="15" rx="3"/><path d="M8 3h10a3 3 0 0 1 3 3v12"/></svg>';
+const NOTES_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>';
+/* Revision notes: a resource with notes:<chapter count> (its name comes from shared/names.js). Exams without notes simply leave it out.
+   mine: where the user's own chapter notes are kept (shared/mynotes.js), one per exam: never rename or reuse it. */
+const notesRes=(id,store,chapters,desc,mine)=>({href:'notes/?x='+id,title:(window.NAMES&&NAMES.notes)||'Revision Notes',desc,store,notes:chapters,mine,icon:NOTES_ICON});
+const NB_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M3.5 7H6M3.5 12H6M3.5 17H6M10 8h5M10 12h5"/></svg>';
+const EXAMS=[
+  {id:'prarambha',name:'Satsang Prarambha',short:'Prarambha',date:'2027-03-07',
+   books:[['gc','Ghanshyam Charitra','gc'],['ym','Yogiji Maharaj','ym'],['ksp','Kishore Satsang Prarambha','ksp']],
+   resources:[{href:'flashcards/',title:'Prarambh flashcards',desc:'Every Prarambha question type, from all three books',store:'fc',data:'flashcards/cards.json',icon:CARD_ICON},
+     notesRes('prarambha','rn',102,'Short notes for every chapter of all three books','mnpr')]},
+  {id:'pravesh',name:'Satsang Pravesh',short:'Pravesh',date:'2027-03-07',
+   books:[['nc','Nilkanth Charitra','pv-nc'],['sr','Satsang Reader 1','pv-sr'],['kv','Kishore Satsang Pravesh','pv-kv'],['sm','Shastriji Maharaj','pv-sm']],
+   resources:[{href:'pravesh/',title:'Pravesh flashcards',desc:'Both Pravesh papers, every question type, from all four books',store:'pv',data:'pravesh/cards.json',icon:CARD_ICON},
+     notesRes('pravesh','rnpv',148,'Short notes for every chapter of all four books','mnpv')]},
+  {id:'parichay',name:'Satsang Parichay',short:'Parichay',date:'2027-03-07',
+   books:[['sc','Sahajanand Charitra','pc-sc'],['r2','Satsang Reader 2','pc-r2'],['kp','Kishore Satsang Parichay','pc-kp'],['pb','Pragji Bhakta','pc-pb']],
+   resources:[{href:'parichay/',title:'Parichay flashcards',desc:'Both Parichay papers, every question type, from all four books',store:'pc',data:'parichay/cards.json',icon:CARD_ICON},
+     notesRes('parichay','rnpc',90,'Short notes for every chapter of all four books','mnpc')]},
+  {id:'pravin',name:'Satsang Pravin',short:'Pravin',date:'2027-03-07',
+   books:[['au','Akshar-Purushottam Upasana','pn-au'],['r3','Satsang Reader 3','pn-r3'],['pi','Portrait of Inspiration','pn-pi'],['ks','Kishore Satsang Pravin','pn-ks'],['gs','Gunatitanand Swami','pn-gs']],
+   resources:[{href:'pravin/',title:'Pravin flashcards',desc:'Both Pravin papers, every question type, from all five books',store:'pn',data:'pravin/cards.json',icon:CARD_ICON},
+     notesRes('pravin','rnpn',128,'Short notes for every chapter of all five books','mnpn')]},
+];
+/* ============================ */
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>';
+const playIco='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+const byId=id=>EXAMS.find(x=>x.id===id);
+const grad=x=>`linear-gradient(135deg,${x.books.map(b=>`var(--${b[2]})`).join(',')})`;
+const plural=(n,w)=>`${n.toLocaleString()} ${w}${n===1?'':'s'}`;
+const mainRes=x=>x.resources.find(r=>r.store&&r.data);
+
+/* progress record per card, written by the flashcard pages: [ok,miss,last(0 none,1 ok,2 miss),box,due(minutes),skips,flags(1 skip,2 pin)] */
+const seen=a=>a[2]>0,isOk=a=>a[2]===1,isRev=a=>a[2]===2||!!(a[6]&3),isDue=a=>a[2]>0&&(a[4]||0)*6e4<=Date.now();
+/* quick count from this device's cache, without starting cloud loads (used on the picker) */
+const localSeen=ns=>{try{const d=(JSON.parse(localStorage.getItem('tgstore:'+ns))||{}).d||{};let n=0;for(const id in d){const v=d[id][1];if(id[0]!=='_'&&Array.isArray(v)&&seen(v))n++}return n}catch(e){return 0}};
+
+/* whole days left, in the user's own time zone */
+function daysLeft(iso){const[y,m,d]=iso.split('-').map(Number),t=new Date();return Math.round((new Date(y,m-1,d)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)}
+const fmtDate=iso=>{const[y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
+
+App.noBack();
+if(App.user&&App.user.first_name)$('hi').innerHTML+=`<small>${E(App.user.first_name)}</small>`;
+$('where').textContent=App.inTg?'Progress is saved to your Telegram account and follows you to any device.':'Web version: progress stays in this browser. Open in Telegram to keep it on your account.';
+
+/* "How to use this app": plain steps, at the bottom of the home screen */
+const NOTES_NAME=(window.NAMES&&NAMES.notes)||'Revision Notes';
+$('howList').innerHTML=[
+  '<b>Continue</b> on the Home tab takes you back to where you stopped.',
+  '<b>Your exam</b> is shown at the top right. Tap it to switch to another exam. Your progress in each exam is kept.',
+  '<b>Daily Challenge:</b> 5 quick questions every day. Play daily to build your streak.',
+  '<b>Flashcards:</b> read the question, say your answer, then tap the card to see the answer. Swipe right if you knew it, or left to see it again later.',
+  '<b>Save a card:</b> tap the bookmark on the card. Saved cards and the ones you got wrong are in <b>Missed</b>, at the top of the flashcards.',
+  `<b>${E(NOTES_NAME)}:</b> a short summary of every chapter. Tap “Mark as read” when you finish one. At the bottom of each chapter you can write <b>your own note</b>. ${(n=>n.length===EXAMS.length?'Ready for every exam.':'Ready for '+(n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n.join(''))+' so far.')(EXAMS.filter(x=>x.resources.some(r=>r.notes)).map(x=>x.short))}`,
+  '<b>Text size:</b> tap “Text size” at the bottom of Home to make the words bigger or smaller.',
+  '<b>Tabs at the bottom:</b> Home, Study (flashcards and notes), Practice (missed cards, past papers, Daily Challenge) and Notebook (all your notes and saved cards).',
+  App.inTg?'Everything is saved to your <b>Telegram account</b>, so it is there on your phone, tablet or computer.':'In this web version your progress stays in this browser. Open the app in Telegram to keep it on your account.'
+].map(t=>`<li>${t}</li>`).join('');
+let view=null,exam=null;
+function show(v){view=v;$('loading').hidden=true;$('pick').hidden=v!=='pick';$('dash').hidden=v!=='dash';if(v!=='dash')Tabs.hide();window.scrollTo(0,0)}
+/* ---------- tabs (Home, Study, Practice on this page; Notebook is its own page) ---------- */
+const TABS=['home','study','practice'];
+if(new URLSearchParams(location.search).get('missing')==='books'){
+  const notice=document.createElement('p');
+  notice.setAttribute('role','alert');
+  notice.textContent='Textbooks are unavailable in this version. Please try again later.';
+  document.body.prepend(notice);
+}
+let tab=(()=>{const q=new URLSearchParams(location.search).get('tab');let t=null;try{t=q||sessionStorage.getItem('dashTab')}catch(e){t=q}
+  if(q){try{history.replaceState(null,'',location.pathname)}catch(e){}}return TABS.includes(t)?t:'home'})();
+function setTab(t,scroll){tab=TABS.includes(t)?t:'home';try{sessionStorage.setItem('dashTab',tab)}catch(e){}
+  document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==tab);Tabs.set(tab);
+  /* Telegram's Back on Study or Practice returns to Home first */
+  if(tab==='home')App.noBack();else App.back(()=>setTab('home',1));
+  if(scroll)window.scrollTo(0,0)}
+$('progSum').addEventListener('click',e=>{e.preventDefault();setTab('study',1)});
+
+/* ---------- exam picker ---------- */
+function openPicker(fromDash){
+  const cur=fromDash?exam:null;
+  $('pickH').textContent=fromDash?'Switch exam':'Which exam are you preparing for?';
+  $('pickSub').textContent=fromDash?'Your progress in every exam is kept, so you can switch back any time.':'Pick your exam and the home screen will show only its study material. You can switch any time.';
+  $('exams').innerHTML=EXAMS.map(x=>{const n=x.resources.reduce((s,r)=>s+(r.store?localSeen(r.store):0),0),on=!!cur&&cur.id===x.id;
+    return`<button class="card tap ex" data-x="${x.id}" aria-current="${on}" style="--acc:var(--${x.books[0][2]})"><div class="row"><div class="ico" style="background:${grad(x)}">${CARD_ICON}</div><div><b>${E(x.name)}${on?'<span class="badge">Current</span>':''}</b><small>${x.books.map(b=>E(b[1])).join(' · ')}${n?'<br>'+plural(n,'card')+' studied':''}</small></div><span class="go">${arrow}</span></div></button>`}).join('');
+  if(fromDash){$('pickBack').hidden=App.back(()=>openDash(exam))}else{$('pickBack').hidden=true;App.noBack()}
+  show('pick');
+}
+$('exams').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=byId(b.dataset.x);App.haptic('light');if(Prefs.get('exam')!==x.id){Prefs.set('exam',x.id,true);tab='home'}openDash(x)});
+$('pickBack').addEventListener('click',()=>openDash(exam));
+$('switch').addEventListener('click',()=>openPicker(true));
+const tszLab=()=>{$('tsz').textContent='Text size: '+UI.tsName()};tszLab();UI.onTextSize(tszLab);
+$('tsz').addEventListener('click',()=>UI.textSize());
+/* ---------- clear progress (small link at the bottom, then a confirmation dialog) ---------- */
+$('clear').addEventListener('click',async()=>{
+  const x=exam,all=EXAMS.flatMap(e=>e.resources.filter(r=>r.store)),mine=x.resources.filter(r=>r.store);
+  const v=await Confirm.ask({title:'Clear your progress?',text:'Choose what to start again from zero'+(App.inTg?' on every device signed in to your Telegram account':' in this browser')+'.',
+    choices:[['one',`Only ${x.name}`],['all','All exams']],
+    items:['Every “got it” and “again” mark','Your missed and saved cards','Your best streak and where you left off',...(EXAMS.some(e=>e.resources.some(r=>r.notes))?['Chapters you marked as read in '+((window.NAMES&&NAMES.notes)||'Revision Notes'),'Your own notes on chapters (in My Notebook)']:[])],
+    note:'Your exam choice stays. This cannot be undone.',ok:'Clear progress'});
+  if(!v)return;
+  const list=v==='all'?all:mine;
+  list.forEach(r=>{storeOf(r.store).clear();Prefs.set('last_'+r.store,null,true)});
+  const nts=list.filter(r=>r.mine).map(r=>MyNotes.open(r.mine).clear());
+  App.haptic('ok');openDash(x);UI.toast(v==='all'?'Progress cleared for all exams':'Progress cleared for '+x.short);
+  const ok=(await Promise.all([...list.map(r=>storeOf(r.store).saveNow()),...nts])).every(Boolean);Prefs.flush();
+  if(!ok)console.warn('Clear saved on this device; cloud will catch up');
+});
+
+/* ---------- dashboard ---------- */
+const stores={},cardsCache={};
+const storeOf=ns=>stores[ns]||(stores[ns]=Store.open(ns));
+const cardsOf=r=>cardsCache[r.data]||(cardsCache[r.data]=fetch(r.data,{cache:'no-cache'}).then(x=>{if(!x.ok)throw new Error(x.status);return x.json()}).catch(e=>{delete cardsCache[r.data];throw e}));
+/* opened from a shared Daily Challenge link (t.me/<bot>?startapp=daily): go straight to the game once,
+   after the exam is known (picker first on a new device). The session flag stops it repeating on Back. */
+function wantDaily(){const k='sd'+((App.tg&&App.tg.initDataUnsafe&&App.tg.initDataUnsafe.auth_date)||'');try{if(App.startParam!=='daily'||sessionStorage.getItem(k))return false;sessionStorage.setItem(k,'1')}catch(e){return false}return true}
+function openDash(x){
+  if(wantDaily()){location.replace('game/index.html?x='+x.id);return}
+  exam=x;App.noBack();
+  $('dash').style.setProperty('--acc',`var(--${x.books[0][2]})`);
+  $('exName').textContent=x.short;
+  const textbook={href:'books/?v=3&x='+x.id,title:'Exam Textbooks',desc:'Read the books for '+x.short,icon:NOTES_ICON};
+  $('res').innerHTML=[...x.resources,textbook].map(r=>`<a class="card tap tile" href="${r.href}"><div class="hd"><div class="ico" style="background:${grad(x)}">${r.icon}</div><div><b>${E(r.title)}</b><small${r.notes?` data-notes="${r.store}"`:''}>${E(r.desc)}</small></div><span class="go">${arrow}</span></div></a>`).join('')+
+    '<p class="soon">More study tools for this exam are on the way.</p>';
+  const menu=[
+    ['My Study Plan','plan/?x='+x.id,'M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M8 15L11 18L16 13'],
+    ['Flashcards',mainRes(x).href,'M2 10L7 4H17L22 10H2ZM3 15H21M5 20H19'],
+    [NOTES_NAME,x.resources.find(r=>r.notes).href,'M5 3H15L20 8V21H5ZM9 11H16M9 15H13'],
+    [textbook.title,textbook.href,'M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21','books'],
+    ['Daily Challenge','game/index.html?x='+x.id,'M6 3H18V9A6 6 0 0 1 6 9ZM6 5H2V8Q2 13 7 13M18 5H22V8Q22 13 17 13M12 15V20M7 21H17'],
+    ['My Notebook','notebook/?x='+x.id,'M6 3H20V21H6ZM3 8H8M3 16H8M11 8H16M11 12H16']
+  ];
+  $('quickMenu').innerHTML=menu.map(([title,url,path,cls=''])=>
+    `<a class="tap ${cls}" href="${E(url)}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg>${E(title)}${arrow}</a>`
+  ).join('');
+  notesTiles(x);
+  hero();daily();show('dash');
+  Tabs.mount({active:tab,x:x.id,acc:`var(--${x.books[0][2]})`,onTab:t=>setTab(t,1)});setTab(tab);
+  const r=mainRes(x);
+  document.querySelectorAll('.progOnly').forEach(e=>e.hidden=!r);$('cont').hidden=!r;if(!r)return;
+  if(!$('prog').innerHTML)$('prog').innerHTML=x.books.map(()=>'<div class="bk"><span class="sk" style="width:36px;height:36px;border-radius:50%;margin:0"></span><div style="flex:1"><span class="sk" style="height:14px;width:60%;margin:2px 0 8px"></span><span class="sk" style="height:11px;width:35%;margin:0"></span></div></div>').join('');if(!$('quick').innerHTML)$('quick').innerHTML='<span class="sk" style="height:68px;border-radius:18px"></span><span class="sk" style="height:68px;border-radius:18px"></span>';$('clear').hidden=!r;
+  const db=storeOf(r.store);
+  if(!db._dash){db._dash=1;db.onChange(()=>{if(view==='dash'&&mainRes(exam)===r)paint(r)})}
+  paint(r);db.ready.then(()=>{if(view==='dash'&&exam===x)paint(r)});
+}
+/* notes tile: "X of Y chapters read" once the reader has marked any */
+function notesTiles(x){x.resources.filter(r=>r.notes).forEach(r=>{const db=storeOf(r.store),p=()=>{const el=document.querySelector(`[data-notes="${r.store}"]`);if(!el||exam!==x)return;const n=Object.values(db.all()).filter(v=>v===1).length;el.textContent=n?`${n} of ${r.notes} chapters read`:r.desc};
+  if(!db._tile){db._tile=1;db.onChange(()=>{if(view==='dash')notesTiles(exam)})}p();db.ready.then(p)})}
+/* My Notebook row: "3 notes · 5 saved cards" once there are any */
+function nbTile(x){
+  const nr=x.resources.find(r=>r.mine),cr=mainRes(x),mn=nr&&MyNotes.open(nr.mine),db=cr&&storeOf(cr.store);
+  const p=()=>{const el=$('nbSub');if(!el||exam!==x)return;
+    const n=mn?mn.count():0,s=db?Object.values(db.all()).filter(v=>Array.isArray(v)&&(v[6]&2)).length:0;
+    el.textContent=n||s?[n?plural(n,'note'):'',s?plural(s,'saved card'):''].filter(Boolean).join(' · '):'Your notes and saved cards'};
+  if(mn&&!mn._nb){mn._nb=1;mn.onChange(()=>{if(view==='dash')nbTile(exam)})}
+  if(db&&!db._nb){db._nb=1;db.onChange(()=>{if(view==='dash')nbTile(exam)})}
+  p();if(mn)mn.ready.then(p);if(db)db.ready.then(p)}
+function hero(){
+  const x=exam,n=daysLeft(x.date),el=$('hero'),bx=$('heroBox'),c=x.books.map(b=>`var(--${b[2]})`);
+  bx.style.setProperty('--h1',c[0]);bx.style.setProperty('--h2',c[c.length-1]);
+  let h;
+  if(n>1)h=`<div class="big">${n}<small>days left</small></div><div class="lab">until exam day · ${E(fmtDate(x.date))}</div>`;
+  else if(n===1)h=`<div class="big">1<small>day left</small></div><div class="lab">until exam day. It's tomorrow, you've got this!</div>`;
+  else if(n===0)h=`<div class="big" style="font-size:36px">Exam day</div><div class="lab">It's exam day today. All the best! Jai Swaminarayan!</div>`;
+  else h=`<div class="big" style="font-size:34px">Exam day passed</div><div class="lab">Exam day was ${E(fmtDate(x.date))}. Your cards are still here to revise.</div>`;
+  el.innerHTML=h+'<div class="pace" id="pace" hidden></div>';
+}
+async function paint(r){
+  let cards;try{cards=await cardsOf(r)}catch(e){$('prog').innerHTML='<p class="note" style="padding:0 16px">Progress could not load. Close and reopen the app to try again.</p>';return}
+  if(view!=='dash'||mainRes(exam)!==r)return;
+  const x=exam,o=storeOf(r.store).all(),q=`${r.href}?`,T=cards.length;
+  const per={};x.books.forEach(b=>per[b[0]]={n:0,ok:0,miss:0});
+  let s=0,ok=0,rv=0,due=0,nw=0,past=0;
+  for(const c of cards){const v=Array.isArray(o[c.id])?o[c.id]:null,p=per[c.b]||(per[c.b]={n:0,ok:0,miss:0});p.n++;if(c.y)past++;
+    if(!v||(!seen(v)&&!(v[6]&1)))nw++;
+    if(!v)continue;if(seen(v))s++;if(isOk(v)){ok++;p.ok++}else if(v[2]===2)p.miss++;if(isRev(v))rv++;if(isDue(v))due++}
+  /* "learned" = the last answer was "got it" */
+  const pc=T?Math.floor(ok/T*100):0,togo=T-ok;
+  $('progSum').innerHTML=`<div class="rr"><span class="rg${togo?'':' done'}">${UI.ring(T?ok/T*100:0,'var(--ok)',56,6)}<b>${pc}%</b></span><span class="tx"><b>${ok.toLocaleString()} of ${T.toLocaleString()} cards learned</b><small>${togo?plural(togo,'card')+' to go':'Every card learned!'}</small></span><span class="go">By book ${arrow}</span></div>`;
+  Tabs.badge(rv);
+  $('prog').innerHTML=x.books.map(b=>{const p=per[b[0]];if(!p.n)return'';const tg=p.n-p.ok;return`<a class="bk" href="${q}b=${b[0]}"><span class="rg">${UI.ring(p.ok/p.n*100,`var(--${b[2]})`,36,5)}</span><div style="flex:1"><div class="nm"><span>${E(b[1])}</span></div><small class="tg">${tg?`${plural(tg,'card')} to go · ${p.ok} of ${p.n} learned`:`All ${p.n} learned ✓`}</small></div><span class="go">${arrow}</span></a>`}).join('');
+  const qk=[['review','Practice what I missed',rv?plural(rv,'card')+' to go over again':'Nothing missed yet','var(--bad)',rv],['past','Past paper questions','Questions asked in earlier exams','#ffb400',past]];
+  $('quick').innerHTML=qk.map(([k,l,d,col,n])=>n?`<a class="chip" href="${q}s=${k}"><span class="dot" style="background:${col}"></span><span style="flex:1">${l}<small>${d}</small></span><span class="go">${arrow}</span></a>`:k==='review'?UI.empty('No missed cards yet','Cards you mark Again or save with the bookmark will wait here.'):'').join('');
+  /* pace: cards not yet "got it", spread over the days left */
+  const n=daysLeft(x.date),left=T-ok,pace=$('pace');
+  if(pace){pace.hidden=n<=0;if(n>0)pace.textContent=left>0?`About ${plural(Math.ceil(left/n),'card')} a day gets you through all ${T.toLocaleString()} before the exam.`:'You have learned every card. Keep practicing the ones you miss until exam day.'}
+  /* continue where you left off (saved by the flashcard page) */
+  const last=Prefs.get('last_'+r.store),SN={review:'Missed cards',new:'Not seen yet',past:'Past paper questions'},bn=last&&x.books.find(b=>b[0]===last.b),el=$('cont');
+  if(last){el.href=q+'resume=1';el.innerHTML=`<span class="pl" style="background:${grad(x)}">${playIco}</span><span class="tx"><b>Continue where you left off</b><small>${E(r.title)} · ${E(bn?bn[1]:'All books')}${SN[last.s]?' · '+SN[last.s]:''}</small></span>`}
+  else{el.href=r.href;el.innerHTML=`<span class="pl" style="background:${grad(x)}">${playIco}</span><span class="tx"><b>Start studying</b><small>${E(r.title)} · ${T.toLocaleString()} cards</small></span>`}
+}
+/* daily challenge tile: streak and today's state, from shared/game.js (its own CloudStorage key "game") */
+const FLAME='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.6 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.6 1.2-4.3 2.6-5.6.1 1.8.9 2.9 2 3.4C11 7.4 12.2 5.2 12 2z"/></svg>';
+function daily(){
+  const x=exam,r=Game.get(x.id)||{},s=Game.streak(r),t=Game.day(0),h=r.h&&r.h[t],el=$('daily');
+  const sc=h?[...h].filter(c=>c==='1').length:0,mid=r.t&&r.t.d===t?r.t.a.length:0;
+  el.href='game/index.html?x='+x.id;el.classList.toggle('todo',!h);
+  el.innerHTML=`<div class="ico">${FLAME.replace('<svg','<svg style="color:#fff"')}</div><div><b>Daily Challenge</b><small>${h?`Done today: ${sc}/5. New questions tomorrow.`:mid?`${mid} of 5 done. Finish today's challenge!`:s?`Today's 5 questions are ready. Keep your streak alive!`:`5 quick questions a day. Start a streak!`}</small></div><span class="fl">${FLAME}${s}</span>`;
+  const challenge=$('quickMenu').querySelector('a[href^="game/"]');
+  if(challenge){
+    let badge=challenge.querySelector('.streak');
+    if(!badge){badge=document.createElement('small');badge.className='streak';challenge.lastElementChild.before(badge)}
+    badge.textContent=h?sc+'/5':s?s+' day streak':'';
+    badge.hidden=!badge.textContent;
+  }
+  const d2=$('daily2');d2.href=el.href;d2.className=el.className;d2.innerHTML=el.innerHTML;
+}
+Game.onChange(()=>{if(view==='dash')daily()});
+const refresh=()=>{if(view!=='dash')return;hero();daily();const r=mainRes(exam);if(r)paint(r)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
+window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+
+/* ---------- first-use intro: 3 short steps, once per Telegram account (Prefs "intro"), before the exam picker ---------- */
+const INTRO=[
+  ['linear-gradient(135deg,var(--gc),var(--ym))',CARD_ICON,'Flashcards for your exam','Every question type from your Satsang exam, made from your books. Pick your exam and start.'],
+  ['linear-gradient(135deg,var(--ksp),var(--pv-sr))','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5A6.5 6.5 0 0 1 11.5 21h-.6a5 5 0 0 1-4-2l-3-4a1.5 1.5 0 0 1 2.3-1.9L8 15V11"/></svg>','Tap, then swipe','Tap a card to see the answer. Swipe right if you knew it, or left to see it again. Cards you miss come back first.'],
+  ['linear-gradient(140deg,#ff8a00,#ff3d6e)',FLAME,'A little every day','Play the Daily Challenge and watch your progress rings fill up. Everything is saved to your Telegram account.']];
+function needIntro(){if(/[?&]intro=1/.test(location.search))return true;try{if(localStorage.getItem('ux:intro'))return false}catch(e){}
+  return !Prefs.get('intro')&&!EXAMS.some(x=>x.resources.some(r=>r.store&&localSeen(r.store)))}
+function intro(then){
+  const ov=document.createElement('div');ov.className='ux-intro';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Welcome');document.body.appendChild(ov);
+  let k=0;const end=()=>{try{localStorage.setItem('ux:intro','1')}catch(e){}Prefs.set('intro',1,true);ov.remove();then()};
+  const paint=()=>{const[g,ic,h,t]=INTRO[k];ov.innerHTML=`<div class="st"><div class="art" style="background:${g}">${ic.replace('<svg','<svg style="color:#fff"')}</div><div class="k">Step ${k+1} of 3</div><h2>${h}</h2><p>${t}</p></div><div class="dots" aria-hidden="true">${INTRO.map((_,j)=>`<i class="${j===k?'on':''}"></i>`).join('')}</div><div class="bt"><button class="skip" type="button">${k<2?'Skip':'Back'}</button><button class="nx" type="button">${k<2?'Next':'Let’s start'}</button></div>`;
+    ov.tabIndex=-1;ov.focus({preventScroll:true})};
+  ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;App.haptic('light');
+    if(b.classList.contains('nx')){if(k<2){k++;paint()}else end()}else{if(k<2)end();else{k--;paint()}}});
+  paint();
+}
+/* ---------- start ---------- */
+function start(){if(view)return;const x=byId(Prefs.get('exam'));if(x)openDash(x);else if(needIntro()){$('loading').hidden=true;view='intro';intro(()=>{view=null;openPicker(false)})}else openPicker(false)}
+if(byId(Prefs.get('exam'))||!Prefs.cloud)start();
+else Prefs.ready.then(start);  /* new device: wait briefly for a choice saved on another device */
+/* Progress saved in the last second before leaving a flashcard page may only be on this device.
+   Opening each exam's store that has data here re-syncs it to the cloud in the background. */
+if(Prefs.cloud)setTimeout(()=>EXAMS.forEach(x=>x.resources.forEach(r=>{try{if(r.store&&localStorage.getItem('tgstore:'+r.store))storeOf(r.store)}catch(e){}})),2000);
+Prefs.onChange(()=>{const x=byId(Prefs.get('exam'));if(!x||x===exam)return;if(view==='dash'||(view==='pick'&&!exam))openDash(x);if(!view)start()});
+</script>
+</body>
+</html>

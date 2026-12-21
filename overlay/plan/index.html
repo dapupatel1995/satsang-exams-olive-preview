@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Study Plan · Satsang Exams</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../books/books.css">
+<link rel="stylesheet" href="../shared/olive.css">
+<style>
+.wrap{max-width:590px}
+h1,h2{font-family:system-ui,sans-serif}
+h1{font-size:29px}
+select,progress{width:100%;accent-color:var(--olive)}
+section{margin:16px 0;padding:16px;background:var(--card);border-radius:20px}
+section h2{margin:0 0 8px}
+nav,.task,.summary{display:flex;align-items:center;justify-content:space-between;gap:8px}
+label{display:block;font-weight:600;margin-top:12px}
+label select{margin-top:6px}
+.task{padding:9px 0;border-top:1px solid var(--line)}
+.task label{display:flex;align-items:center;gap:10px;flex:1;margin:0;min-height:46px;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--olive)}
+a{color:var(--olive)}
+.task a{padding:12px 5px;font-weight:600}
+#today{background:var(--olive);color:white}
+#summary,small{color:var(--soft)}
+#jump{margin:12px 0;font-weight:600}
+#status{font-size:14px}
+</style>
+</head>
+<body><main class="wrap">
+<a href="../?tab=home" class="back">‹ Home</a>
+<h1>My Study Plan</h1>
+<p id="exam"></p>
+<label>Start date<select id="start" disabled><option value="">Choose a study plan</option>
+<option value="2026-12-21">Dec 21, 2026 · 11 weeks</option>
+<option value="2027-01-04">Jan 4, 2027 · 9 weeks</option>
+<option value="2027-02-01">Feb 1, 2027 · 5 weeks</option></select></label>
+<small>Each exam and start date keeps its own checklist.</small>
+<div id="plan" hidden>
+<section><div class="summary"><strong>Plan progress</strong><span id="summary"></span></div>
+<progress id="bar" aria-label="Tasks completed"></progress>
+<p id="pace"></p></section>
+<nav aria-label="Schedule"><button id="prev">‹ Prev</button><button id="today">Today</button><button id="next">Next ›</button></nav>
+<label>View a day<select id="jump"></select></label>
+<section><h2 id="heading"></h2><div id="tasks"></div>
+<small>Tick each task when finished. Use PDF page numbers in the reader. Opening a link does not mark work complete.</small></section>
+<button id="pending">First unfinished day</button>
+</div>
+<p role="status" id="status">Loading saved plans…</p>
+</main>
+<script src="../shared/tg.js"></script>
+<script src="../shared/store.js"></script>
+<script type="module">
+import('./planner.mjs').catch(()=>document.getElementById('status').textContent='Could not load your plan. Return Home and try again.');
+</script></body></html>

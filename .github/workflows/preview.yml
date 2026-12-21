@@ -19,16 +19,28 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          path: source
           repository: dapupatel1995/satsang-exams-miniapp
           ref: e337e72efe851a361b8851adb8de5640ec580c2b
           persist-credentials: false
       - name: Assemble and verify the static reader and all 16 PDFs
         run: |
+          cd source
           unzip -q assets/pdfjs.zip -d site
           cat assets/gunatitanand-swami.pdf.0{0..4} > site/textbooks/pravin/gunatitanand-swami.pdf
           cd site
           sha256sum --quiet -c ../site.sha256
           test "$(find textbooks -name '*.pdf' | wc -l)" -eq 16
+      - name: Apply and test the 2027 study planner
+        run: |
+          mv source/site miniapp
+          cp -R overlay/. miniapp/
+          node --test tests/*.mjs
+          mv miniapp site
+          find site -name '*.html' -exec sed -i 's/<html lang="en"/<html data-theme="light" lang="en"/g; s@shared/olive.css"@shared/olive.css?v=27"@g; s@shared/tg.js"@shared/tg.js?v=27"@g; s/reader.mjs?v=4/reader.mjs?v=27/g' {} +
       - name: Separate preview browser caches on the shared Pages origin
         run: |
           find site -path site/vendor -prune -o -type f \( -name '*.html' -o -name '*.js' -o -name '*.mjs' \) -exec sed -Ei 's/((local|session)Storage\.(getItem|setItem|removeItem)\()/\1"olive-preview:"+/g' {} +
